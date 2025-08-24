@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farewell Friend</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #fceabb, #f8b500);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px;
+            color: #fff;
+            text-shadow: 2px 2px 8px #000;
+        }
+        
+        .countdown {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 1px 1px 4px #000;
+            margin-bottom: 20px;
+        }
+        
+        .memory-card {
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            background-color: #fff;
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        
+        .memory-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .memory-card img {
+            border-radius: 10px;
+            margin: 5px;
+            object-fit: cover;
+            max-height: 150px;
+            cursor: pointer;
+        }
+        
+        .images-container {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        
+        .memory-actions {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            z-index: 2;
+        }
+        
+        .memory-actions button {
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            margin-left: 5px;
+            cursor: pointer;
+        }
+        
+        .like-btn {
+            background-color: #ff6b81;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 5px 12px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.3s;
+        }
+        
+        .like-btn.liked {
+            background-color: #ff4757;
+            animation: pop 0.5s ease;
+        }
+        
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.4);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        /* Balloon and flower animation */
+        
+        .balloon,
+        .flower {
+            position: absolute;
+            bottom: -100px;
+            border-radius: 50%;
+            opacity: 0.8;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .balloon {
+            width: 40px;
+            height: 60px;
+            background-color: red;
+        }
+        
+        .flower {
+            width: 20px;
+            height: 20px;
+            background-color: pink;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-120vh) rotate(360deg);
+            }
+        }
+        /* Fullscreen photo modal */
+        
+        .modal-img {
+            width: 100%;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 4px #000;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header animate__animated animate__fadeInDown">
+        <h1>Farewell, Dear Friend! 🎉</h1>
+        <div class="countdown" id="countdown"></div>
+    </div>
+
+    <div class="container mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <!-- Share Button -->
+                <button id="shareBtn" class="btn btn-success w-100 mb-3">Share This Page</button>
+                <!-- Memory Input Form -->
+                <div class="card p-4 mb-4 shadow-sm">
+                    <input type="text" id="personName" class="form-control mb-3" placeholder="Your Name">
+                    <textarea id="memoryMessage" class="form-control mb-3" rows="3" placeholder="Write a memory or wish..."></textarea>
+                    <label for="memoryImages" class="form-label">Upload Photos</label>
+                    <input type="file" id="memoryImages" class="form-control mb-3" multiple accept="image/*">
+                    <button class="btn btn-primary w-100" id="addMemoryBtn">Add Memory</button>
+                </div>
+                <!-- Memories Container -->
+                <div id="memoriesContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Balloon and flower container -->
+    <div id="animationContainer"></div>
+
+    <!-- Fullscreen photo modal -->
+    <div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-body p-0">
+                    <img src="" id="modalImage" class="modal-img" alt="Full Image">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">Best wishes from Flexor Team 💖</div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 1. Firebase Configuration
+        // TODO: Replace with your Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyDfKTicN32mh5FUI0BvVcYvxu7Hlq2s28w",
+            authDomain: "farewell-a43c6.firebaseapp.com",
+            projectId: "farewell-a43c6",
+            storageBucket: "farewell-a43c6.firebasestorage.app",
+            messagingSenderId: "174004106011",
+            appId: "1:174004106011:web:49cb79fbec6e58cc2899be",
+            measurementId: "G-Y1RKZSBRL2"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // 2. Countdown Timer
+        const countdownEl = document.getElementById('countdown');
+        const targetDate = new Date("2025-08-29T00:00:00").getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+            if (distance < 0) {
+                countdownEl.innerHTML = "Today is the day! 🎉";
+                return;
+            }
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            countdownEl.innerHTML = `Countdown: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 3. Share Button
+        document.getElementById('shareBtn').addEventListener('click', () => {
+            navigator.clipboard.writeText(window.location.href);
+            alert('Page link copied! Share it with your friends.');
+        });
+
+        // 4. Memory Add and Load Logic with Firestore
+        const addMemoryBtn = document.getElementById('addMemoryBtn');
+        const memoriesContainer = document.getElementById('memoriesContainer');
+        const animationContainer = document.getElementById('animationContainer');
+
+        addMemoryBtn.addEventListener('click', async() => {
+            const name = document.getElementById('personName').value.trim();
+            const message = document.getElementById('memoryMessage').value.trim();
+            const images = document.getElementById('memoryImages').files;
+
+            if (!name || !message) {
+                alert('Enter name & memory!');
+                return;
+            }
+
+            // Convert images to base64
+            let imageArr = [];
+            if (images.length > 0) {
+                let loaded = 0;
+                for (let i = 0; i < images.length; i++) {
+                    let file = images[i];
+                    let reader = new FileReader();
+                    reader.onload = function(e) {
+                        imageArr.push(e.target.result);
+                        loaded++;
+                        if (loaded === images.length) {
+                            saveMemory(name, message, imageArr);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            } else {
+                saveMemory(name, message, []);
+            }
+        });
+
+        function saveMemory(name, message, images) {
+            db.collection('memories').add({
+                name,
+                message,
+                images,
+                timestamp: Date.now()
+            }).then(() => {
+                loadMemories();
+                document.getElementById('personName').value = '';
+                document.getElementById('memoryMessage').value = '';
+                document.getElementById('memoryImages').value = '';
+                createAnimations(20, 'balloon');
+                createAnimations(20, 'flower');
+            }).catch(err => {
+                alert('Error saving memory!');
+            });
+        }
+
+        function loadMemories() {
+            memoriesContainer.innerHTML = '';
+            db.collection('memories').orderBy('timestamp', 'desc').get().then(snapshot => {
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const card = document.createElement('div');
+                    card.className = 'memory-card animate__animated animate__fadeInUp';
+
+                    // Images
+                    const imagesContainer = document.createElement('div');
+                    imagesContainer.className = 'images-container';
+                    if (data.images && data.images.length > 0) {
+                        data.images.forEach(src => {
+                            const img = document.createElement('img');
+                            img.src = src;
+                            img.width = 100;
+                            img.height = 100;
+                            img.addEventListener('click', () => {
+                                document.getElementById('modalImage').src = src;
+                                new bootstrap.Modal(document.getElementById('photoModal')).show();
+                            });
+                            imagesContainer.appendChild(img);
+                        });
+                    }
+                    card.appendChild(imagesContainer);
+
+                    // Card content
+                    const content = document.createElement('div');
+                    content.innerHTML = `
+                        <div class="memory-actions">
+                            <button class="edit-btn" title="Edit">✏️</button>
+                            <button class="delete-btn" title="Delete">🗑️</button>
+                        </div>
+                        <h5>${escapeHTML(data.name)}</h5>
+                        <p>${escapeHTML(data.message)}</p>
+                        <button class="like-btn">❤️ Like (<span class="like-count">0</span>)</button>
+                    `;
+                    card.appendChild(content);
+
+                    // Like button (session only)
+                    const likeBtn = card.querySelector('.like-btn');
+                    const likeCount = card.querySelector('.like-count');
+                    let count = 0;
+                    likeBtn.addEventListener('click', () => {
+                        count++;
+                        likeCount.textContent = count;
+                        likeBtn.classList.add('liked');
+                        setTimeout(() => likeBtn.classList.remove('liked'), 500);
+                    });
+
+                    // Delete button
+                    card.querySelector('.delete-btn').addEventListener('click', () => {
+                        if (confirm('Delete this memory?')) {
+                            db.collection('memories').doc(doc.id).delete().then(loadMemories);
+                        }
+                    });
+
+                    // Edit button
+                    card.querySelector('.edit-btn').addEventListener('click', () => {
+                        const newName = prompt('Edit name:', data.name);
+                        const newMsg = prompt('Edit memory:', data.message);
+                        if (newName && newMsg) {
+                            // Update in Firestore
+                            db.collection('memories').doc(doc.id).update({
+                                name: newName,
+                                message: newMsg
+                            }).then(loadMemories);
+                        }
+                    });
+
+                    memoriesContainer.appendChild(card);
+                });
+            });
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, function(m) {
+                return ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                })[m];
+            });
+        }
+
+        // 5. Flower & Balloon animation
+        function createAnimations(num, type) {
+            for (let i = 0; i < num; i++) {
+                const el = document.createElement('div');
+                el.className = type;
+                if (type === 'balloon') {
+                    el.style.backgroundColor = `hsl(${Math.random() * 360},70%,60%)`;
+                    el.style.width = '30px';
+                    el.style.height = '50px';
+                } else {
+                    el.style.backgroundColor = `hsl(${Math.random() * 360},70%,70%)`;
+                    el.style.width = '15px';
+                    el.style.height = '15px';
+                    el.style.borderRadius = '50%';
+                }
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animation = `float ${3 + Math.random() * 4}s linear forwards`;
+                animationContainer.appendChild(el);
+                setTimeout(() => el.remove(), 5000);
+            }
+        }
+
+        // 6. Initial Load
+        window.onload = loadMemories;
+    </script>
+</body>
+
+</html>

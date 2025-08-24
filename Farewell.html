@@ -83,9 +83,16 @@
             transition: transform 0.3s;
         }
         
-        .like-btn.liked {
+        .like-btn.liked,
+        .like-btn.user-liked {
             background-color: #ff4757;
             animation: pop 0.5s ease;
+        }
+        
+        .liked-by-list {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 4px;
         }
         
         @keyframes pop {
@@ -200,7 +207,6 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // 1. Firebase Configuration
-        // TODO: Replace with your Firebase config
         const firebaseConfig = {
             apiKey: "AIzaSyDfKTicN32mh5FUI0BvVcYvxu7Hlq2s28w",
             authDomain: "farewell-a43c6.firebaseapp.com",
@@ -281,7 +287,9 @@
                 name,
                 message,
                 images,
-                timestamp: Date.now()
+                timestamp: Date.now(),
+                likes: 0,
+                likedBy: []
             }).then(() => {
                 loadMemories();
                 document.getElementById('personName').value = '';
@@ -329,19 +337,39 @@
                         </div>
                         <h5>${escapeHTML(data.name)}</h5>
                         <p>${escapeHTML(data.message)}</p>
-                        <button class="like-btn">❤️ Like (<span class="like-count">0</span>)</button>
+                        <button class="like-btn">❤️ Like (<span class="like-count">${data.likes || 0}</span>)</button>
+                        <div class="liked-by-list">${(data.likedBy && data.likedBy.length > 0) ? 
+                            "Liked by: " + data.likedBy.map(escapeHTML).join(', ') : ""}</div>
                     `;
                     card.appendChild(content);
 
-                    // Like button (session only)
+                    // Like button logic (persistent + "liked by")
                     const likeBtn = card.querySelector('.like-btn');
                     const likeCount = card.querySelector('.like-count');
-                    let count = 0;
+                    let currentUserName = localStorage.getItem('farewell-wall-username') || "";
+                    // Check if already liked
+                    let userHasLiked = currentUserName && data.likedBy && data.likedBy.includes(currentUserName);
+                    if (userHasLiked) {
+                        likeBtn.classList.add('user-liked');
+                        likeBtn.disabled = true;
+                        likeBtn.title = "You already liked this post";
+                    }
                     likeBtn.addEventListener('click', () => {
-                        count++;
-                        likeCount.textContent = count;
-                        likeBtn.classList.add('liked');
-                        setTimeout(() => likeBtn.classList.remove('liked'), 500);
+                        let userName = currentUserName;
+                        if (!userName) {
+                            userName = prompt('Enter your name to like:');
+                            if (!userName || userName.trim() === "") return;
+                            userName = userName.trim();
+                            localStorage.setItem('farewell-wall-username', userName);
+                        }
+                        if ((data.likedBy || []).includes(userName)) {
+                            alert('You already liked this!');
+                            return;
+                        }
+                        db.collection('memories').doc(doc.id).update({
+                            likes: firebase.firestore.FieldValue.increment(1),
+                            likedBy: firebase.firestore.FieldValue.arrayUnion(userName)
+                        }).then(loadMemories);
                     });
 
                     // Delete button
@@ -356,7 +384,6 @@
                         const newName = prompt('Edit name:', data.name);
                         const newMsg = prompt('Edit memory:', data.message);
                         if (newName && newMsg) {
-                            // Update in Firestore
                             db.collection('memories').doc(doc.id).update({
                                 name: newName,
                                 message: newMsg
@@ -370,6 +397,7 @@
         }
 
         function escapeHTML(str) {
+            if (!str) return "";
             return str.replace(/[&<>"']/g, function(m) {
                 return ({
                     '&': '&amp;',

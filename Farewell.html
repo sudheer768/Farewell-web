@@ -6,15 +6,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Farewell Friend</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
     <style>
+        html,
+        body {
+            min-height: 100vh;
+        }
+        
         body {
             background: linear-gradient(135deg, #fceabb, #f8b500);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow-x: hidden;
             position: relative;
+            min-height: 100vh;
+            transition: background .4s;
         }
-        /* ---- Improved Header Title ---- */
+        
+        .darkmode {
+            background: linear-gradient(135deg, #232526 0%, #414345 100%);
+            color: #eee;
+        }
         
         .header {
             text-align: center;
@@ -25,6 +37,7 @@
             border-bottom-right-radius: 32px;
             box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
             margin-bottom: 0;
+            position: relative;
         }
         
         .header h1 {
@@ -45,7 +58,61 @@
                 text-shadow: 0 8px 52px #ffb34788, 0 2px 8px #fff7, 0 0px 32px #ffeb3b55;
             }
         }
-        /* ---- Improved Countdown ---- */
+        
+        .header-tools {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            display: flex;
+            align-items: center;
+            gap: 1em;
+        }
+        
+        #downloadPageBtn,
+        #darkModeBtn {
+            background: linear-gradient(90deg, #36d1c4 0%, #ffa17f 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 2px 8px #0003, 0 3px 12px #36d1c466;
+            transition: all 0.23s;
+        }
+        
+        #downloadPageBtn:hover,
+        #downloadPageBtn:focus,
+        #darkModeBtn:hover,
+        #darkModeBtn:focus {
+            background: linear-gradient(90deg, #ffa17f 0%, #36d1c4 100%);
+            color: #fff;
+            transform: translateY(-2px) scale(1.11);
+            box-shadow: 0 6px 24px #36d1c444;
+        }
+        
+        .darkmode .header,
+        .darkmode .footer {
+            background: linear-gradient(90deg, #232526 0%, #414345 100%) !important;
+            color: #e0e0e0 !important;
+        }
+        
+        .darkmode .memory-box,
+        .darkmode .memory-card {
+            background: rgba(40, 40, 50, 0.95);
+            border-color: #555;
+            color: #eee;
+        }
+        
+        .countdown-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 0.5em;
+        }
         
         .countdown {
             font-size: 1.45rem;
@@ -63,238 +130,637 @@
             transition: background 0.7s;
             animation: fadeInDown 1s;
         }
-        /* ---- Improved Share Button ---- */
         
-        #shareBtn {
-            font-size: 1.15rem;
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            padding: 0.7em 1.5em;
-            border: none;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #36d1c4 0%, #ffa17f 100%);
-            box-shadow: 0 2px 8px #0003, 0 3px 12px #36d1c466;
+        .countdown-date-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0.7em auto 0.5em auto;
+            font-size: 1.08rem;
+        }
+        
+        .countdown-date-picker label {
             color: #fff;
-            transition: all 0.25s cubic-bezier(0.42, 0, 0.58, 1.0);
-            margin-bottom: 1.1em;
-            margin-top: 7px;
+            font-weight: 600;
+            font-size: 1.02em;
+        }
+        
+        .countdown-date-picker input[type="date"] {
+            border-radius: 10px;
+            border: 1.5px solid #ffa726;
+            padding: 6px 14px;
+            font-size: 1.07em;
+            background: #fffde7;
+            color: #333;
+            outline: none;
+            box-shadow: 0 1px 4px #ffb34722;
+            transition: border 0.19s, box-shadow 0.19s;
+        }
+        
+        .countdown-date-picker input[type="date"]:focus {
+            border: 2px solid #ff6b81;
+            background: #fff3e0;
+        }
+        
+        .darkmode .countdown-date-picker input[type="date"] {
+            background: #333;
+            color: #ffefb5;
+            border-color: #665;
+        }
+        
+        .memory-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 22px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.08), 0 1.5px 10px #e6b76a10;
+            border: 1.8px solid rgba(255, 255, 255, 0.21);
+            padding: 36px 28px 22px 28px;
+            margin-bottom: 32px;
+            margin-top: 8px;
+            position: relative;
+            transition: box-shadow 0.24s cubic-bezier(.42, 1.5, .36, 1), border-color 0.25s;
+            overflow: hidden;
+        }
+        
+        .memory-box:hover {
+            box-shadow: 0 16px 48px 0 #ffb34733, 0 1.5px 20px #e6b76a22;
+            border-color: #ffb34733;
+        }
+        
+        .memory-form-label {
+            display: block;
+            font-weight: 600;
+            color: #ff8400;
+            font-size: 1.13rem;
+            margin-bottom: 0.5em;
+            letter-spacing: 0.03em;
+            margin-top: 14px;
+        }
+        
+        .memory-input,
+        .memory-textarea {
+            font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+            border: 2px solid #ffe0b2;
+            border-radius: 12px;
+            background: #fff9f2;
+            font-size: 1.09rem;
+            color: #333;
+            padding: 13px 18px;
+            margin-bottom: 1.3em;
+            outline: none;
+            width: 100%;
+            transition: border 0.22s, box-shadow 0.22s;
+            box-shadow: 0 1px 6px #ffb34711;
+            resize: none;
+            min-height: 50px;
+        }
+        
+        .darkmode .memory-input,
+        .darkmode .memory-textarea {
+            background: #232526;
+            color: #efefef;
+            border-color: #555;
+        }
+        
+        .memory-input:focus,
+        .memory-textarea:focus {
+            border: 2px solid #ffa726;
+            box-shadow: 0 2px 12px #ffb34733;
+            background: #fff3e0;
+        }
+        
+        .memory-textarea {
+            min-height: 84px;
+        }
+        
+        .memory-upload-label {
+            color: #ff8400;
+            font-weight: 600;
+            font-size: 1.07rem;
+            margin-bottom: 0.4em;
+        }
+        
+        .memory-file-input {
+            border-radius: 12px;
+            border: 1.5px dashed #ffe0b2;
+            background: #fff9f2;
+            padding: 8px;
+            color: #333;
+            transition: border 0.22s;
+        }
+        
+        .memory-file-input:focus {
+            border: 1.5px solid #ffa726;
+            background: #fff3e0;
+        }
+        
+        .memory-upload-preview {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            margin-bottom: 2px;
+            flex-wrap: wrap;
+        }
+        
+        .memory-upload-thumb {
+            position: relative;
+            display: inline-block;
+            width: 56px;
+            height: 56px;
+        }
+        
+        .memory-upload-thumb img {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #ffb34788;
+            box-shadow: 0 1.5px 6px #ffb34722;
+        }
+        
+        .del-upload-img-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff4757;
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 1.1em;
+            width: 22px;
+            height: 22px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.6em;
+            z-index: 2;
+            box-shadow: 0 1px 5px #ffb34766;
+            cursor: pointer;
+            transition: background 0.18s;
         }
         
-        #shareBtn:hover,
-        #shareBtn:focus {
-            background: linear-gradient(90deg, #ffa17f 0%, #36d1c4 100%);
+        .del-upload-img-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .memory-add-btn {
+            background: linear-gradient(90deg, #ffb347 0%, #ff6b81 100%);
             color: #fff;
-            transform: translateY(-2px) scale(1.045);
-            box-shadow: 0 6px 24px #36d1c444;
+            font-size: 1.11rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 22px;
+            padding: 12px 0;
+            transition: background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 1.5px 8px #ffb34711;
+            margin-top: 13px;
+            letter-spacing: 0.04em;
         }
         
-        #shareBtn .share-ico {
-            font-size: 1.25em;
+        .memory-add-btn:active,
+        .memory-add-btn:focus {
+            background: linear-gradient(90deg, #ff6b81 0%, #ffb347 100%);
+            box-shadow: 0 4px 18px #ffb34733;
         }
-        /* --- Rest of original styles remain unchanged --- */
+        
+        .timeline-controls {
+            text-align: center;
+            margin-bottom: 0.7em;
+        }
+        
+        .timeline-controls button {
+            margin: 0 4px 8px 4px;
+            border-radius: 18px;
+            border: none;
+            background: #fff4;
+            font-weight: 600;
+            padding: 6px 18px;
+            color: #ff8400;
+            transition: background .18s, color .18s;
+        }
+        
+        .timeline-controls button.active,
+        .timeline-controls button:hover {
+            background: linear-gradient(90deg, #ffb347 0%, #ff6b81 100%);
+            color: #fff;
+        }
         
         .memory-card {
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-            background-color: #fff;
-            transition: transform 0.3s ease;
+            background: rgba(255, 255, 255, 0.84);
+            border-radius: 22px;
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.18), 0 4px 20px #e6b76a33;
+            backdrop-filter: blur(6px);
+            border: 1.8px solid rgba(255, 255, 255, 0.27);
+            padding: 32px 28px 20px 28px;
+            margin-bottom: 35px;
             position: relative;
+            transition: box-shadow 0.27s cubic-bezier(.42, 1.5, .36, 1), transform 0.25s;
+            overflow: hidden;
         }
         
         .memory-card:hover {
-            transform: translateY(-5px);
+            box-shadow: 0 22px 60px 0 #ffb34733, 0 2.5px 24px #e6b76a66;
+            transform: translateY(-7px) scale(1.018);
+            border-color: #ffb34777;
         }
         
-        .memory-card img {
-            border-radius: 10px;
-            margin: 5px;
-            object-fit: cover;
-            max-height: 150px;
-            cursor: pointer;
+        .memory-card h5 {
+            font-family: 'Pacifico', cursive, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 1.4rem;
+            color: #ff8400;
+            margin-bottom: 8px;
+            letter-spacing: 1.2px;
         }
         
-        .images-container {
-            display: flex;
-            flex-wrap: wrap;
+        .memory-card p {
+            font-size: 1.13rem;
+            color: #323232;
+            margin-bottom: 10px;
+            letter-spacing: 0.05em;
+        }
+        
+        .darkmode .memory-card h5 {
+            color: #ffb347;
         }
         
         .memory-actions {
             position: absolute;
-            top: 10px;
-            right: 15px;
+            top: 13px;
+            right: 17px;
             z-index: 2;
         }
         
         .memory-actions button {
             border: none;
             background: transparent;
-            font-size: 1rem;
-            margin-left: 5px;
+            font-size: 1.12rem;
+            margin-left: 7px;
             cursor: pointer;
+            color: #666;
+            transition: color 0.19s;
+        }
+        
+        .memory-actions button:hover {
+            color: #ff8400;
+        }
+        
+        .reactions-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 6px;
+            margin-top: 2px;
+        }
+        
+        .reaction-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.42em;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            transition: transform 0.14s;
+            user-select: none;
+        }
+        
+        .reaction-btn.active {
+            filter: drop-shadow(0 0 5px #FFC107);
+            transform: scale(1.12) rotate(-4deg);
+        }
+        
+        .reaction-count {
+            font-size: 0.98em;
+            color: #ff8400;
+            font-weight: 600;
+            margin-left: 2px;
+            margin-right: 2px;
+            position: absolute;
+            top: 2px;
+            right: -12px;
         }
         
         .like-btn {
-            background-color: #ff6b81;
+            background: linear-gradient(90deg, #ffb347 0%, #ff6b81 100%);
             color: #fff;
             border: none;
-            border-radius: 20px;
-            padding: 5px 12px;
+            border-radius: 24px;
+            padding: 7px 18px;
             cursor: pointer;
-            margin-top: 10px;
-            transition: transform 0.3s;
+            font-weight: 500;
+            font-size: 1.04rem;
+            margin-top: 9px;
+            margin-right: 7px;
+            transition: all 0.23s;
+            box-shadow: 0 1.5px 8px #ffb34711;
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            position: relative;
+            overflow: visible;
         }
         
         .like-btn.liked,
         .like-btn.user-liked {
-            background-color: #ff4757;
-            animation: pop 0.5s ease;
+            background: linear-gradient(90deg, #ff4757 0%, #ffb347 100%);
+            color: #fff;
+        }
+        
+        .like-btn .like-pop {
+            position: absolute;
+            left: 50%;
+            top: -31px;
+            transform: translateX(-50%);
+            display: none;
+            font-size: 1.14rem;
+            color: #fff;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ffb347 0%, #ff6b81 100%);
+            padding: 4px 15px;
+            border-radius: 17px;
+            box-shadow: 0 1.5px 8px #ffb34766;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0.97;
         }
         
         .liked-by-list {
-            font-size: 0.9rem;
-            color: #888;
-            margin-top: 4px;
+            font-size: 0.96rem;
+            color: #9e7c36;
+            margin-top: 6px;
         }
         
-        @keyframes pop {
-            0% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.4);
-            }
-            100% {
-                transform: scale(1);
-            }
+        .images-container {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+            gap: 0.2em;
         }
         
-        .confetti-blast {
-            pointer-events: none;
+        .memory-card img {
+            border-radius: 11px;
+            margin: 5px 7px 5px 0;
+            object-fit: cover;
+            max-height: 110px;
+            max-width: 110px;
+            cursor: pointer;
+            box-shadow: 0 2px 12px #ffb34711;
+            border: 1.5px solid #ffe7c1;
+            transition: box-shadow 0.18s, border-color 0.18s;
+        }
+        
+        .memory-card img:hover {
+            box-shadow: 0 6px 32px #ffb34744;
+            border-color: #ffb34799;
+        }
+        
+        .gallery-modal {
+            background: rgba(40, 40, 60, 0.93);
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 9999;
-            overflow: visible;
+            z-index: 12000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         
-        .confetti {
+        .gallery-main-img {
+            max-width: 90vw;
+            max-height: 70vh;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px #000a;
+        }
+        
+        .gallery-thumbs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        
+        .gallery-thumb {
+            border-radius: 7px;
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            cursor: pointer;
+            outline: 2px solid transparent;
+            border: none;
+            transition: outline 0.18s;
+        }
+        
+        .gallery-thumb.active {
+            outline: 2px solid #ffa726;
+        }
+        
+        .gallery-close-btn {
             position: absolute;
-            font-size: 2rem;
-            opacity: 0.8;
-            will-change: transform, opacity;
-            animation: confetti-float 1.8s cubic-bezier(0.2, 0.8, 0.2, 1.1) forwards;
-        }
-        
-        @keyframes confetti-float {
-            0% {
-                opacity: 0;
-                transform: translate3d(var(--x0), 0, 0) scale(1.2) rotate(0deg);
-            }
-            10% {
-                opacity: 1;
-            }
-            50% {
-                opacity: 1;
-                transform: translate3d(var(--x1), var(--y1), 0) scale(1.15) rotate(360deg);
-            }
-            100% {
-                opacity: 0;
-                transform: translate3d(var(--x2), var(--y2), 0) scale(0.65) rotate(720deg);
-            }
-        }
-        
-        .success-msg-blast {
-            text-align: center;
-            font-size: 2.2rem;
-            font-weight: bold;
+            top: 32px;
+            right: 48px;
             color: #fff;
-            background: linear-gradient(135deg, #ffb347 0%, #ff5e62 100%);
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.28);
-            border-radius: 1.2rem;
-            padding: 1.1rem 2.2rem;
-            position: fixed;
-            top: 48px;
-            left: 50%;
-            z-index: 10000;
-            transform: translateX(-50%) scale(0.7);
-            animation: toast-blast-in 0.7s cubic-bezier(.32, 1.56, .36, 1) forwards, toast-blast-out 0.7s 1.7s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+            font-size: 2.5rem;
+            background: none;
+            border: none;
+            z-index: 13000;
+            cursor: pointer;
+            filter: drop-shadow(0 0 8px #000a);
         }
         
-        @keyframes toast-blast-in {
-            0% {
-                opacity: 0;
-                transform: translateX(-50%) scale(0.7);
-            }
-            70% {
-                opacity: 1;
-                transform: translateX(-50%) scale(1.16);
-            }
-            100% {
-                opacity: 1;
-                transform: translateX(-50%) scale(1);
-            }
+        .gallery-prev-btn,
+        .gallery-next-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #fff;
+            background: none;
+            border: none;
+            font-size: 2.7rem;
+            z-index: 13000;
+            cursor: pointer;
+            padding: 0 18px;
+            transition: color .14s;
+            filter: drop-shadow(0 0 8px #000a);
         }
         
-        @keyframes toast-blast-out {
-            to {
-                opacity: 0;
-                transform: translateX(-50%) scale(0.7);
-            }
+        .gallery-prev-btn {
+            left: 30px;
+        }
+        
+        .gallery-next-btn {
+            right: 30px;
+        }
+        
+        .gallery-prev-btn:hover,
+        .gallery-next-btn:hover,
+        .gallery-close-btn:hover {
+            color: #ffb347;
+        }
+        
+        .timeline-date-label {
+            display: inline-block;
+            background: linear-gradient(90deg, #ffa17f 0%, #ffb347 100%);
+            color: #fff;
+            font-size: 1.15em;
+            border-radius: 16px;
+            padding: 2px 16px;
+            margin: 16px 0 10px 0;
+            box-shadow: 0 1.5px 6px #ffb34722;
+            font-family: 'Pacifico', cursive;
+        }
+        
+        .comments-section {
+            margin-top: 16px;
+        }
+        
+        .comments-list {
+            background: #fff7;
+            padding: 9px 11px 2px 11px;
+            border-radius: 9px;
+            max-height: 170px;
+            overflow-y: auto;
+            margin-bottom: 7px;
+        }
+        
+        .comment-item {
+            margin-bottom: 6px;
+            border-left: 3px solid #ffa726;
+            padding-left: 9px;
+            font-size: 0.98em;
+        }
+        
+        .comment-meta {
+            color: #888;
+            font-size: 0.83em;
+            margin-left: 5px;
+        }
+        
+        .add-comment-box {
+            display: flex;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        
+        .comment-input {
+            border-radius: 8px;
+            border: 1.3px solid #ffe0b2;
+            flex: 1;
+            padding: 6px 12px;
+            font-size: 1.01em;
+        }
+        
+        .comment-btn {
+            background: linear-gradient(90deg, #ffb347 0%, #ff6b81 100%);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            padding: 6px 16px;
+            font-size: 1.01em;
         }
         
         .footer {
             text-align: center;
-            padding: 20px;
-            color: #fff;
-            font-size: 1.2rem;
+            padding: 26px 10px 22px 10px;
+            background: linear-gradient(90deg, #fee140 0%, #fa709a 100%);
+            font-size: 1.18rem;
             font-weight: bold;
-            text-shadow: 1px 1px 4px #000;
+            color: #222;
+            letter-spacing: 0.04em;
+            border-top-left-radius: 28px;
+            border-top-right-radius: 28px;
+            margin-top: 50px;
+            box-shadow: 0 -8px 32px rgba(31, 38, 135, 0.09);
+            position: relative;
+            overflow: hidden;
         }
-        /* Add a Google Font for the Title */
         
-        @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+        .footer .footer-team {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.5rem;
+            color: #ff6b81;
+            margin-left: 7px;
+            letter-spacing: 1.7px;
+            filter: drop-shadow(0 2px 8px #fff8);
+        }
+        
+        .footer .footer-sparkle {
+            animation: sparkle 1.2s infinite alternate;
+            filter: drop-shadow(0 0 10px #fff);
+        }
+        
+        @keyframes sparkle {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0.7;
+                transform: scale(1.3) rotate(18deg);
+            }
+        }
+        
+        .footer .footer-note {
+            display: block;
+            font-size: 1rem;
+            color: #444;
+            opacity: 0.7;
+            font-weight: 400;
+            margin-top: 2px;
+            font-style: italic;
+        }
+        
+        .darkmode .footer .footer-note {
+            color: #ccc;
+        }
     </style>
 </head>
 
 <body>
     <div class="header animate__animated animate__fadeInDown">
         <h1>Farewell, Dear Friend! <span style="font-size:1.2em;">🎉</span></h1>
-        <div class="countdown" id="countdown"></div>
+        <div class="header-tools">
+            <button id="downloadPageBtn" title="Download this memory wall as HTML"><span>💾</span></button>
+            <button id="darkModeBtn" title="Toggle light/dark mode"><span>🌙</span></button>
+        </div>
+        <div class="countdown-section">
+            <div class="countdown" id="countdown"></div>
+            <div class="countdown-date-picker">
+                <label for="targetDateInput">Target date:</label>
+                <input type="date" id="targetDateInput">
+            </div>
+        </div>
     </div>
-
     <div class="container mb-5">
         <div class="row justify-content-center">
             <div class="col-md-8">
-                <!-- Share Button -->
                 <button id="shareBtn" class="btn btn-success w-100 mb-3">
                     <span class="share-ico">🔗</span>
                     Share This Page
                 </button>
-                <!-- Memory Input Form -->
-                <div class="card p-4 mb-4 shadow-sm">
-                    <input type="text" id="personName" class="form-control mb-3" placeholder="Your Name">
-                    <textarea id="memoryMessage" class="form-control mb-3" rows="3" placeholder="Write a memory or wish..."></textarea>
-                    <label for="memoryImages" class="form-label">Upload Photos</label>
-                    <input type="file" id="memoryImages" class="form-control mb-3" multiple accept="image/*">
-                    <button class="btn btn-primary w-100" id="addMemoryBtn">Add Memory</button>
+                <div class="memory-box">
+                    <label class="memory-form-label" for="personName">Your Name</label>
+                    <input type="text" id="personName" class="memory-input" maxlength="30" autocomplete="off" placeholder="Please enter your Name">
+                    <label class="memory-form-label" for="memoryMessage">Memory / Wish</label>
+                    <textarea id="memoryMessage" class="memory-textarea" maxlength="350" rows="3" autocomplete="off" placeholder="Share your memory, wish, or message..."></textarea>
+                    <label for="memoryImages" class="memory-upload-label">Upload Photos</label>
+                    <input type="file" id="memoryImages" class="memory-file-input" multiple accept="image/*">
+                    <div class="memory-upload-preview" id="memoryPreview"></div>
+                    <button class="memory-add-btn w-100" id="addMemoryBtn">Add Memory</button>
                 </div>
-                <!-- Memories Container -->
+                <div class="timeline-controls">
+                    <button id="viewTimelineBtn" class="active">Timeline</button>
+                    <button id="viewYearbookBtn">Yearbook</button>
+                </div>
                 <div id="memoriesContainer"></div>
             </div>
         </div>
     </div>
-
-    <!-- Confetti Blast Animation Container -->
-    <div id="confettiBlast" class="confetti-blast"></div>
-
+    <!-- Gallery Modal -->
+    <div id="galleryModal" class="gallery-modal" style="display:none">
+        <button class="gallery-close-btn" id="galleryCloseBtn">&times;</button>
+        <button class="gallery-prev-btn" id="galleryPrevBtn">&#8678;</button>
+        <img src="" id="galleryMainImg" class="gallery-main-img" alt="Gallery Full Image">
+        <button class="gallery-next-btn" id="galleryNextBtn">&#8680;</button>
+        <div class="gallery-thumbs" id="galleryThumbs"></div>
+    </div>
     <!-- Fullscreen photo modal -->
     <div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -303,14 +769,16 @@
                     <img src="" id="modalImage" class="modal-img" alt="Full Image">
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-download" id="downloadImageBtn">⬇️ Download</button>
+                    <button type="button" class="btn btn-closeimg" id="closeImageBtn" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
     </div>
-
-    <div class="footer">Best wishes from Flexor Team 💖</div>
-
+    <div class="footer">
+        <span class="footer-sparkle">✨</span> Cherished Memories, <span class="footer-team">from the Flexor Family</span> <span class="footer-sparkle">✨</span>
+        <span class="footer-note">Thank you for being part of our journey. Wishing you all the best, always!</span>
+    </div>
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -326,19 +794,37 @@
             appId: "1:174004106011:web:49cb79fbec6e58cc2899be",
             measurementId: "G-Y1RKZSBRL2"
         };
-
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        // 2. Countdown Timer
+        // LIGHT/DARK MODE
+        const darkModeBtn = document.getElementById('darkModeBtn');
+
+        function setModeDark(isDark) {
+            document.body.classList.toggle('darkmode', isDark);
+            localStorage.setItem('memory-darkmode', isDark ? "1" : "0");
+            darkModeBtn.innerHTML = isDark ? "☀️" : "🌙";
+        }
+        darkModeBtn.onclick = () => setModeDark(!document.body.classList.contains('darkmode'));
+        setModeDark(localStorage.getItem('memory-darkmode') === "1");
+
+        // COUNTDOWN + DATE PICKER
+        let targetDate = localStorage.getItem('memory-countdown-date') ?
+            new Date(localStorage.getItem('memory-countdown-date')) :
+            new Date("2025-08-29T00:00:00");
         const countdownEl = document.getElementById('countdown');
-        const targetDate = new Date("2025-08-29T00:00:00").getTime();
+        const targetDateInput = document.getElementById('targetDateInput');
+
+        function updateCountdownInputDisplay() {
+            targetDateInput.value = targetDate.toISOString().split('T')[0];
+        }
+        updateCountdownInputDisplay();
 
         function updateCountdown() {
-            const now = new Date().getTime();
-            const distance = targetDate - now;
+            const now = new Date();
+            let distance = targetDate - now;
             if (distance < 0) {
-                countdownEl.innerHTML = "Today is the day! 🎉";
+                countdownEl.innerHTML = "It's time to celebrate! 🎈";
                 return;
             }
             const days = Math.floor(distance / (1000 * 60 * 60 * 24));
@@ -350,211 +836,473 @@
         setInterval(updateCountdown, 1000);
         updateCountdown();
 
-        // 3. Share Button
+        targetDateInput.addEventListener('change', (e) => {
+            let val = e.target.value;
+            if (val) {
+                targetDate = new Date(val + "T00:00:00");
+                localStorage.setItem('memory-countdown-date', targetDate.toISOString());
+                updateCountdown();
+            }
+        });
+
+        // Share Button
         document.getElementById('shareBtn').addEventListener('click', () => {
             navigator.clipboard.writeText(window.location.href);
             alert('Page link copied! Share it with your friends.');
         });
 
-        // ---- Confetti Blast Function ----
-        function confettiBlast() {
-            const blastContainer = document.getElementById('confettiBlast');
-            blastContainer.innerHTML = '';
-            const emojis = ['🎉', '✨', '🥳', '🎊', '💥', '🎈', '💫', '⭐', '🍾', '🌟'];
-            const confettiCount = 36;
-            const width = window.innerWidth;
-            const height = window.innerHeight;
+        // Upload Images with Delete Option
+        let uploadFiles = [];
+        const memoryImagesInput = document.getElementById('memoryImages');
+        const memoryPreview = document.getElementById('memoryPreview');
+        memoryImagesInput.addEventListener('change', function() {
+            uploadFiles = Array.from(this.files);
+            updateUploadPreview();
+        });
 
-            for (let i = 0; i < confettiCount; i++) {
-                const confetti = document.createElement('span');
-                confetti.className = 'confetti';
-                confetti.innerText = emojis[Math.floor(Math.random() * emojis.length)];
-                // random start/end positions and mid-curve for more natural blast
-                const x0 = width / 2;
-                const x1 = (width / 2) + ((Math.random() - 0.5) * width * 0.9);
-                const y1 = 80 + Math.random() * 120;
-                const x2 = (width / 2) + ((Math.random() - 0.5) * width * 1.1);
-                const y2 = 200 + Math.random() * (height / 2);
-                confetti.style.setProperty('--x0', `${x0}px`);
-                confetti.style.setProperty('--x1', `${x1}px`);
-                confetti.style.setProperty('--y1', `${y1}px`);
-                confetti.style.setProperty('--x2', `${x2}px`);
-                confetti.style.setProperty('--y2', `${y2}px`);
-                confetti.style.left = `${x0}px`;
-                confetti.style.top = `40px`;
-                confetti.style.fontSize = (1.2 + Math.random() * 2.2) + 'rem';
-                confetti.style.animationDelay = (Math.random() * 0.15) + "s";
-                blastContainer.appendChild(confetti);
-            }
-            setTimeout(() => {
-                blastContainer.innerHTML = '';
-            }, 2000);
+        function updateUploadPreview() {
+            memoryPreview.innerHTML = '';
+            uploadFiles.forEach((file, idx) => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const thumbDiv = document.createElement('div');
+                    thumbDiv.className = 'memory-upload-thumb';
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    thumbDiv.appendChild(img);
+                    // Delete icon
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'del-upload-img-btn';
+                    delBtn.title = 'Remove image';
+                    delBtn.innerHTML = '✖';
+                    delBtn.onclick = function() {
+                        uploadFiles.splice(idx, 1);
+                        updateUploadPreview();
+                        const dataTransfer = new DataTransfer();
+                        uploadFiles.forEach(file => dataTransfer.items.add(file));
+                        memoryImagesInput.files = dataTransfer.files;
+                    };
+                    thumbDiv.appendChild(delBtn);
+                    memoryPreview.appendChild(thumbDiv);
+                };
+                reader.readAsDataURL(file);
+            });
         }
 
-        // ---- Success Toast Function ----
+        // Success Toast
         function showSuccessBlastMsg(msg) {
             const oldMsg = document.getElementById('blastSuccessMsg');
             if (oldMsg) oldMsg.remove();
             const div = document.createElement('div');
             div.id = 'blastSuccessMsg';
             div.className = 'success-msg-blast';
-            div.innerHTML = `<span style="filter: drop-shadow(1px 3px 0 #fff);">🎉</span> ${msg}`;
+            div.innerHTML = `<span style="filter: drop-shadow(1px 3px 0 #fff);">🎊</span> ${msg}`;
             document.body.appendChild(div);
             setTimeout(() => {
                 div.remove();
             }, 2400);
         }
 
-        // 4. Memory Add and Load Logic (Base64, No Compression)
+        // Memory Add and Load Logic (Base64, No Compression)
+        let addingMemory = false;
         const addMemoryBtn = document.getElementById('addMemoryBtn');
+        const personNameInput = document.getElementById('personName');
+        const memoryMessageInput = document.getElementById('memoryMessage');
         const memoriesContainer = document.getElementById('memoriesContainer');
 
         addMemoryBtn.addEventListener('click', async() => {
-            const name = document.getElementById('personName').value.trim();
-            const message = document.getElementById('memoryMessage').value.trim();
-            const images = document.getElementById('memoryImages').files;
-
+            if (addingMemory) return;
+            const name = personNameInput.value.trim();
+            const message = memoryMessageInput.value.trim();
             if (!name || !message) {
-                alert('Enter name & memory!');
+                alert('Please enter both your name and memory!');
                 return;
             }
-
-            let imageArr = [];
-            if (images.length > 0) {
-                let loaded = 0;
-                for (let i = 0; i < images.length; i++) {
-                    let file = images[i];
-                    let reader = new FileReader();
-                    reader.onload = function(e) {
-                        imageArr.push(e.target.result);
-                        loaded++;
-                        if (loaded === images.length) {
-                            saveMemory(name, message, imageArr);
-                        }
-                    };
-                    reader.readAsDataURL(file);
+            localStorage.setItem('farewell-wall-username', name);
+            localStorage.setItem('farewell-memory-uid', 'name:' + name);
+            addingMemory = true;
+            addMemoryBtn.innerText = "Adding...";
+            addMemoryBtn.disabled = true;
+            setTimeout(async() => {
+                let images = [];
+                if (uploadFiles.length > 0) {
+                    let loaded = 0;
+                    let failed = false;
+                    let filesToLoad = [...uploadFiles];
+                    images = new Array(filesToLoad.length);
+                    filesToLoad.forEach((file, idx) => {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            images[idx] = e.target.result;
+                            loaded++;
+                            if (loaded === filesToLoad.length && !failed) {
+                                addMemoryFirestore(name, message, images);
+                            }
+                        };
+                        reader.onerror = function() {
+                            failed = true;
+                            alert('Error reading one of the images.');
+                            addingMemory = false;
+                            addMemoryBtn.innerText = "Add Memory";
+                            addMemoryBtn.disabled = false;
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                } else {
+                    addMemoryFirestore(name, message, []);
                 }
-            } else {
-                saveMemory(name, message, []);
-            }
+            }, 0);
         });
 
-        function saveMemory(name, message, images) {
+        function addMemoryFirestore(name, message, images) {
             db.collection('memories').add({
                 name,
                 message,
                 images,
-                timestamp: Date.now(),
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
                 likes: 0,
-                likedBy: []
+                likedBy: [],
+                reactions: {},
+                comments: []
             }).then(() => {
-                loadMemories();
-                document.getElementById('personName').value = '';
-                document.getElementById('memoryMessage').value = '';
-                document.getElementById('memoryImages').value = '';
-                confettiBlast();
+                personNameInput.value = '';
+                memoryMessageInput.value = '';
+                memoryImagesInput.value = '';
+                uploadFiles = [];
+                memoryPreview.innerHTML = '';
                 showSuccessBlastMsg('Memory Added!');
             }).catch(err => {
                 alert('Error saving memory!');
+            }).finally(() => {
+                addingMemory = false;
+                addMemoryBtn.innerText = "Add Memory";
+                addMemoryBtn.disabled = false;
             });
         }
 
-        function loadMemories() {
+        // Like logic: always use current input name
+        function getLikeUserIdLive() {
+            let name = document.getElementById('personName').value.trim();
+            if (!name && localStorage.getItem('farewell-wall-username')) {
+                name = localStorage.getItem('farewell-wall-username');
+            }
+            if (name) {
+                localStorage.setItem('farewell-wall-username', name);
+                localStorage.setItem('farewell-memory-uid', 'name:' + name);
+                return 'name:' + name;
+            }
+            name = prompt('Enter your name for likes:');
+            if (name && name.trim()) {
+                name = name.trim();
+                localStorage.setItem('farewell-wall-username', name);
+                localStorage.setItem('farewell-memory-uid', 'name:' + name);
+                return 'name:' + name;
+            }
+            return null;
+        }
+
+        // Timeline/Yearbook View
+        let currentView = "timeline"; // or "yearbook"
+        document.getElementById('viewTimelineBtn').onclick = function() {
+            currentView = "timeline";
+            this.classList.add('active');
+            document.getElementById('viewYearbookBtn').classList.remove('active');
+            renderMemories(memoriesData);
+        };
+        document.getElementById('viewYearbookBtn').onclick = function() {
+            currentView = "yearbook";
+            this.classList.add('active');
+            document.getElementById('viewTimelineBtn').classList.remove('active');
+            renderMemories(memoriesData);
+        };
+
+        // Gallery modal
+        let galleryModal = document.getElementById('galleryModal');
+        let galleryMainImg = document.getElementById('galleryMainImg');
+        let galleryThumbs = document.getElementById('galleryThumbs');
+        let galleryPrevBtn = document.getElementById('galleryPrevBtn');
+        let galleryNextBtn = document.getElementById('galleryNextBtn');
+        let galleryCloseBtn = document.getElementById('galleryCloseBtn');
+        let galleryImgs = [];
+        let galleryIndex = 0;
+
+        function openGallery(images, idx) {
+            galleryImgs = images;
+            galleryIndex = idx;
+            galleryModal.style.display = 'flex';
+            showGalleryImg();
+        }
+
+        function showGalleryImg() {
+            if (!galleryImgs.length) return;
+            galleryMainImg.src = galleryImgs[galleryIndex];
+            galleryThumbs.innerHTML = '';
+            galleryImgs.forEach((src, i) => {
+                const thumb = document.createElement('img');
+                thumb.src = src;
+                thumb.className = 'gallery-thumb' + (i === galleryIndex ? ' active' : '');
+                thumb.onclick = () => {
+                    galleryIndex = i;
+                    showGalleryImg();
+                };
+                galleryThumbs.appendChild(thumb);
+            });
+        }
+        galleryPrevBtn.onclick = function() {
+            galleryIndex = (galleryIndex - 1 + galleryImgs.length) % galleryImgs.length;
+            showGalleryImg();
+        };
+        galleryNextBtn.onclick = function() {
+            galleryIndex = (galleryIndex + 1) % galleryImgs.length;
+            showGalleryImg();
+        };
+        galleryCloseBtn.onclick = function() {
+            galleryModal.style.display = 'none';
+        };
+        galleryModal.addEventListener("click", function(e) {
+            if (e.target === galleryModal) {
+                galleryModal.style.display = 'none';
+            }
+        });
+
+        // --- Real-time Updates ---
+        let memoriesData = [];
+        db.collection('memories').orderBy('timestamp', 'desc').onSnapshot(snapshot => {
+            memoriesData = [];
+            snapshot.forEach(doc => {
+                let data = doc.data();
+                data._id = doc.id;
+                memoriesData.push(data);
+            });
+            renderMemories(memoriesData);
+        });
+
+        // --- REACTIONS ---
+        const availableReactions = [{
+            emoji: "👍",
+            key: "thumbs"
+        }, {
+            emoji: "❤️",
+            key: "heart"
+        }, {
+            emoji: "🥳",
+            key: "party"
+        }, {
+            emoji: "😂",
+            key: "laugh"
+        }, {
+            emoji: "😢",
+            key: "cry"
+        }];
+
+        // --- COMMENTS ---
+        function renderComments(commentsArr) {
+            if (!Array.isArray(commentsArr)) return '';
+            return commentsArr.map(c => `<div class="comment-item">${escapeHTML(c.text)} <span class="comment-meta">${escapeHTML(c.name)} @ ${escapeHTML(c.time||'')}</span></div>`).join('');
+        }
+
+        // --- Render Memories (Timeline/Yearbook) ---
+        function renderMemories(dataArray) {
             memoriesContainer.innerHTML = '';
-            db.collection('memories').orderBy('timestamp', 'desc').get().then(snapshot => {
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    const card = document.createElement('div');
-                    card.className = 'memory-card animate__animated animate__fadeInUp';
-
-                    // Images
-                    const imagesContainer = document.createElement('div');
-                    imagesContainer.className = 'images-container';
-                    if (data.images && data.images.length > 0) {
-                        data.images.forEach(src => {
-                            const img = document.createElement('img');
-                            img.src = src;
-                            img.width = 100;
-                            img.height = 100;
-                            img.addEventListener('click', () => {
-                                document.getElementById('modalImage').src = src;
-                                new bootstrap.Modal(document.getElementById('photoModal')).show();
-                            });
-                            imagesContainer.appendChild(img);
-                        });
+            if (!dataArray || !dataArray.length) return;
+            // Group for yearbook view by year
+            if (currentView === "yearbook") {
+                const byYear = {};
+                dataArray.forEach(m => {
+                    let t = m.timestamp && m.timestamp.seconds ? new Date(m.timestamp.seconds * 1000) : new Date();
+                    let year = t.getFullYear();
+                    (byYear[year] = byYear[year] || []).push(m);
+                });
+                Object.keys(byYear).sort((a, b) => b - a).forEach(y => {
+                    const label = document.createElement('div');
+                    label.className = 'timeline-date-label';
+                    label.innerText = y;
+                    memoriesContainer.appendChild(label);
+                    byYear[y].forEach(m => memoriesContainer.appendChild(buildMemoryCard(m, m._id)));
+                });
+            } else {
+                // Standard timeline view: by timestamp descending
+                let lastDate = "";
+                dataArray.forEach(m => {
+                    let t = m.timestamp && m.timestamp.seconds ? new Date(m.timestamp.seconds * 1000) : new Date();
+                    let dateStr = t.toLocaleDateString(undefined, {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                    if (dateStr !== lastDate) {
+                        const label = document.createElement('div');
+                        label.className = 'timeline-date-label';
+                        label.innerText = dateStr;
+                        memoriesContainer.appendChild(label);
+                        lastDate = dateStr;
                     }
-                    card.appendChild(imagesContainer);
+                    memoriesContainer.appendChild(buildMemoryCard(m, m._id));
+                });
+            }
+        }
 
-                    // Card content
-                    const content = document.createElement('div');
-                    content.innerHTML = `
-                        <div class="memory-actions">
-                            <button class="edit-btn" title="Edit">✏️</button>
-                            <button class="delete-btn" title="Delete">🗑️</button>
-                        </div>
-                        <h5>${escapeHTML(data.name)}</h5>
-                        <p>${escapeHTML(data.message)}</p>
-                        <button class="like-btn">❤️ Like (<span class="like-count">${data.likes || 0}</span>)</button>
-                        <div class="liked-by-list">${(data.likedBy && data.likedBy.length > 0) ?
-                            "Liked by: " + data.likedBy.map(escapeHTML).join(', ') : ""}</div>
-                    `;
-                    card.appendChild(content);
-
-                    // Like button logic (persistent + "liked by")
-                    const likeBtn = card.querySelector('.like-btn');
-                    const likeCount = card.querySelector('.like-count');
-                    let currentUserName = localStorage.getItem('farewell-wall-username') || "";
-                    let userHasLiked = currentUserName && data.likedBy && data.likedBy.includes(currentUserName);
-                    if (userHasLiked) {
-                        likeBtn.classList.add('user-liked');
-                        likeBtn.disabled = true;
-                        likeBtn.title = "You already liked this post";
-                    }
-                    likeBtn.addEventListener('click', () => {
-                        let userName = currentUserName;
-                        if (!userName) {
-                            userName = prompt('Enter your name to like:');
-                            if (!userName || userName.trim() === "") return;
-                            userName = userName.trim();
-                            localStorage.setItem('farewell-wall-username', userName);
-                        }
-                        if ((data.likedBy || []).includes(userName)) {
-                            alert('You already liked this!');
-                            return;
-                        }
-                        db.collection('memories').doc(doc.id).update({
-                            likes: firebase.firestore.FieldValue.increment(1),
-                            likedBy: firebase.firestore.FieldValue.arrayUnion(userName)
-                        }).then(loadMemories);
+        // Build memory card DOM node (for live add and like pop)
+        function buildMemoryCard(data, docId) {
+            const card = document.createElement('div');
+            card.className = 'memory-card animate__animated animate__fadeInDown';
+            // Images
+            const imagesContainer = document.createElement('div');
+            imagesContainer.className = 'images-container';
+            if (data.images && data.images.length > 0) {
+                data.images.forEach((src, idx) => {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.width = 100;
+                    img.height = 100;
+                    img.addEventListener('click', () => {
+                        openGallery(data.images, idx);
                     });
+                    imagesContainer.appendChild(img);
+                });
+            }
+            card.appendChild(imagesContainer);
 
-                    // Delete button
-                    card.querySelector('.delete-btn').addEventListener('click', () => {
-                        if (confirm('Delete this memory?')) {
-                            db.collection('memories').doc(doc.id).delete().then(loadMemories);
-                        }
-                    });
+            // Card content
+            const content = document.createElement('div');
+            // --- Reactions ---
+            let reactionsHTML = `<div class="reactions-bar">` + availableReactions.map(r => {
+                        let count = data.reactions && data.reactions[r.key] ? data.reactions[r.key].length : 0;
+                        let active = data.reactions && data.reactions[r.key] && data.reactions[r.key].includes(getLikeUserIdLive());
+                        return `<button class="reaction-btn${active?' active':''}" data-reaction="${r.key}" title="${r.emoji}">${r.emoji}${count>0?`<span class="reaction-count">${count}</span>`:""}</button>`;
+            }).join('') + `</div>`;
 
-                    // Edit button
-                    card.querySelector('.edit-btn').addEventListener('click', () => {
-                        const newName = prompt('Edit name:', data.name);
-                        const newMsg = prompt('Edit memory:', data.message);
-                        if (newName && newMsg) {
-                            db.collection('memories').doc(doc.id).update({
-                                name: newName,
-                                message: newMsg
-                            }).then(loadMemories);
-                        }
-                    });
+            // --- Comments UI ---
+            let commentsHTML = `
+                <div class="comments-section">
+                    <div class="comments-list" id="commentsList-${docId}">
+                        ${renderComments(data.comments)}
+                    </div>
+                    <div class="add-comment-box">
+                        <input class="comment-input" id="commentInput-${docId}" type="text" maxlength="200" placeholder="Add a comment..."/>
+                        <button class="comment-btn" id="commentBtn-${docId}">Send</button>
+                    </div>
+                </div>
+            `;
 
-                    memoriesContainer.appendChild(card);
+            content.innerHTML = `
+                <div class="memory-actions">
+                    <button class="edit-btn" title="Edit">✏️</button>
+                    <button class="delete-btn" title="Delete">🗑️</button>
+                </div>
+                <h5>${escapeHTML(data.name)}</h5>
+                <p>${escapeHTML(data.message)}</p>
+                ${reactionsHTML}
+                <button class="like-btn">❤️ <span class="like-count">${data.likes || 0}</span> Like <span class="like-pop"></span></button>
+                <div class="liked-by-list">${
+                    (data.likedBy && data.likedBy.length > 0) ?
+                    "Liked by: " + data.likedBy.map(entry => {
+                        if(typeof entry === 'string' && entry.startsWith('name:')) return escapeHTML(entry.slice(5));
+                        return "User";
+                    }).join(', ') : ""
+                }</div>
+                ${commentsHTML}
+            `;
+            card.appendChild(content);
+
+            // Like button logic (live name only)
+            const likeBtn = card.querySelector('.like-btn');
+            const likeCount = card.querySelector('.like-count');
+            const likePop = likeBtn.querySelector('.like-pop');
+            let currentUserId = getLikeUserIdLive();
+            let alreadyLiked = (data.likedBy || []).includes(currentUserId);
+            if (alreadyLiked) {
+                likeBtn.classList.add('user-liked');
+                likeBtn.disabled = true;
+                likeBtn.title = "You already liked this post";
+            }
+            likeBtn.addEventListener('click', () => {
+                const userId = getLikeUserIdLive();
+                if (!userId) return;
+                if ((data.likedBy || []).includes(userId)) {
+                    alert('You already liked this!');
+                    return;
+                }
+                likePop.style.display = "block";
+                likePop.innerHTML = `+1 ❤️ ${escapeHTML(userId.slice(5))}`;
+                setTimeout(() => { likePop.style.display = "none"; }, 1200);
+                likeBtn.classList.add('user-liked');
+                likeBtn.disabled = true;
+                likeBtn.title = "You already liked this post";
+                likeCount.textContent = (parseInt(likeCount.textContent) + 1).toString();
+                const likedByList = card.querySelector('.liked-by-list');
+                let val = likedByList.innerHTML || '';
+                const dispName = escapeHTML(userId.slice(5));
+                likedByList.innerHTML = val 
+                  ? (val + ', ' + dispName) 
+                  : ('Liked by: ' + dispName);
+                db.collection('memories').doc(docId).update({
+                    likes: firebase.firestore.FieldValue.increment(1),
+                    likedBy: firebase.firestore.FieldValue.arrayUnion(userId)
                 });
             });
+
+            // Reaction buttons
+            card.querySelectorAll(".reaction-btn").forEach(btn=>{
+                btn.onclick = function() {
+                    const reaction = this.getAttribute("data-reaction");
+                    let userId = getLikeUserIdLive();
+                    if (!userId) return;
+                    let isActive = this.classList.contains('active');
+                    db.collection('memories').doc(docId).get().then(docSnap => {
+                        let rx = docSnap.data().reactions || {};
+                        rx[reaction] = rx[reaction] || [];
+                        if (isActive) {
+                            rx[reaction] = rx[reaction].filter(v=>v!==userId);
+                        } else {
+                            if(!rx[reaction].includes(userId)) rx[reaction].push(userId);
+                        }
+                        db.collection('memories').doc(docId).update({reactions: rx});
+                    });
+                };
+            });
+
+            // Comments logic
+            card.querySelector(`#commentBtn-${docId}`).onclick = function() {
+                const input = card.querySelector(`#commentInput-${docId}`);
+                let val = input.value.trim();
+                if (!val) return;
+                let user = getLikeUserIdLive() || "name:Anonymous";
+                let name = user.startsWith('name:') ? user.slice(5) : user;
+                let now = new Date();
+                let cmt = {
+                    text: val,
+                    name: name,
+                    time: now.toLocaleString()
+                };
+                db.collection('memories').doc(docId).update({
+                    comments: firebase.firestore.FieldValue.arrayUnion(cmt)
+                });
+                input.value = "";
+            };
+
+            card.querySelector('.delete-btn').addEventListener('click', () => {
+                if (confirm('Delete this memory?')) {
+                    db.collection('memories').doc(docId).delete();
+                }
+            });
+            card.querySelector('.edit-btn').addEventListener('click', () => {
+                const newName = prompt('Edit name:', data.name);
+                const newMsg = prompt('Edit memory:', data.message);
+                if (newName && newMsg) {
+                    db.collection('memories').doc(docId).update({
+                        name: newName,
+                        message: newMsg
+                    });
+                }
+            });
+            return card;
         }
 
         function escapeHTML(str) {
             if (!str) return "";
-            return str.replace(/[&<>"']/g, function(m) {
+            return str.replace(/[&<>"']/g, function (m) {
                 return ({
                     '&': '&amp;',
                     '<': '&lt;',
@@ -565,8 +1313,59 @@
             });
         }
 
-        // 6. Initial Load
-        window.onload = loadMemories;
+        // Modal Image Zoom, Download, and Close Functionality
+        const modalImg = document.getElementById('modalImage');
+        const downloadBtn = document.getElementById('downloadImageBtn');
+        const closeBtn = document.getElementById('closeImageBtn');
+        modalImg.onclick = function () {
+            this.classList.toggle('zoomed');
+        };
+        document.getElementById('photoModal').addEventListener('hidden.bs.modal', function () {
+            modalImg.classList.remove('zoomed');
+        });
+        downloadBtn.onclick = function() {
+            const src = downloadBtn.getAttribute('data-imgsrc');
+            let filename = 'memory-photo.jpg';
+            if(src.startsWith('data:image/')) {
+                let match = src.match(/^data:image\/(\w+);/);
+                if(match) filename = 'memory-photo.' + match[1];
+                const a = document.createElement('a');
+                a.href = src;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } else {
+                fetch(src).then(resp => resp.blob()).then(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                });
+            }
+        };
+        closeBtn.onclick = function() {
+            bootstrap.Modal.getInstance(document.getElementById('photoModal')).hide();
+        };
+
+        // Download button for saving full web page as HTML
+        document.getElementById('downloadPageBtn').onclick = function () {
+            const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([html], {type: "text/html"});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = "memory-wall.html";
+            document.body.appendChild(a);
+            a.click();
+            URL.revokeObjectURL(a.href);
+            document.body.removeChild(a);
+        };
+
+        // Initial Load handled by Firestore onSnapshot
     </script>
 </body>
 
